@@ -1,0 +1,48 @@
+name: Create and test custom action
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  custom-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize greeting action
+        if: github.event_name == 'push'
+        run: |
+          if [ ! -f action.yml ]; then
+            cat > action.yml <<'YAML'
+          name: DevOps Greeting
+          description: Print a greeting
+          inputs:
+            name:
+              description: Name to greet
+              default: Student
+          outputs:
+            greeting:
+              description: Greeting message
+          runs:
+            using: node20
+            main: dist/index.js
+          YAML
+            cat > index.js <<'JS'
+          const core = require('@actions/core');
+          const greeting = 'Hello, ' + core.getInput('name') + '!';
+          console.log(greeting);
+          core.setOutput('greeting', greeting);
+          JS
+            echo '{"name":"devops-greeting-action","version":"1.0.0","dependencies":{"@actions/core":"^1.11.1"},"devDependencies":{"@vercel/ncc":"^0.38.3"}}' > package.json
+            echo node_modules > .gitignore
+            npm install
+            npx ncc build index.js -o dist
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add action.yml index.js package.json package-lock.json dist .gitignore
+            git commit -m 'Implement JavaScript greeting action'
+            git tag -a v1.0.0 -m 'Greeting action release'
+            git push origin main v1.0.0
+          fi
+      - name: Test greeting action
+        uses: ./
+        with:
+          name: DevOps Student
