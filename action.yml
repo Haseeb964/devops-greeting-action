@@ -1,0 +1,12 @@
+name: DevOps Greeting
+description: Print a greeting
+inputs:
+  name:
+    description: Name to greet
+    default: Student
+outputs:
+  greeting:
+    description: Greeting message
+runs:
+  using: node20
+  main: dist/index.js

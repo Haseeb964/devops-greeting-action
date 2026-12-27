@@ -1,0 +1,1 @@
+{"name":"devops-greeting-action","version":"1.0.0","dependencies":{"@actions/core":"^1.11.1"},"devDependencies":{"@vercel/ncc":"^0.38.3"}}
